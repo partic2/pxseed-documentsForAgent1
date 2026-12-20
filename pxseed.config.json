@@ -1,0 +1,33 @@
+{
+    "name": "partic2/documentsForAgent1",
+    "loaders": [
+        {
+            "name": "copyFiles",
+            "include": [
+                "assets/**/*"
+            ]
+        },
+        {
+            "name": "typescript",
+            "include":[
+                "ts/**/*"
+            ]
+        }
+    ],
+    "description": "Agent and developer documentation package containing English quick-reference guides for pxseed architecture, package configuration, runtime model, and development workflow, plus a minimal WebUI entry.",
+    "extra": {
+        "partic2/packageManager/registry": {
+            "webui": {
+                "entry": "partic2/documentsForAgent1/webui",
+                "label": "partic2/documentsForAgent1"
+            },
+            "repositories": {
+                "partic2": [
+                    "https://gitee.com/partic/pxseed-${subname}.git",
+                    "https://cnb.cool/partic2/pxseed-${subname}.git",
+                    "https://github.com/partic2/pxseed-${subname}.git"
+                ]
+            }
+        }
+    }
+}
