@@ -17,6 +17,7 @@ Source code lives in `source/`; build output is the runtime root `www/`.
 | Run any module | `node www/noderun.js <moduleID>`, e.g. `node www/noderun.js demo/test` |
 | Clean build output | `node www/noderun.js pxseedBuildScript/build clean` |
 | Type-check a single package | `cd source/demo && ../../npmdeps/node_modules/.bin/tsc -p tsconfig.json --noEmit` |
+| Bundle an npm library for vendoring | `node source/partic2/experimentaltool2026/npmpacker/packer/main.js --libs <pkg> --out <dir>` (see [packaging.md](./packaging.md)) |
 | Open the Web UI | Use the launcher URL printed by the server, e.g. `http://127.0.0.1:8088/pxseed/www/index.html?__jsentry=...` |
 
 ## Documentation Index
@@ -27,6 +28,7 @@ Source code lives in `source/`; build output is the runtime root `www/`.
 | [package-config.md](./package-config.md) | Complete `pxseed.config.json` fields, built-in loaders, and `extra` hooks |
 | [runtime.md](./runtime.md) | Browser/Node dual runtime, pxprpc remote calls, Singleton, persistence, workerinit/serverSide conventions, and common pitfalls |
 | [workflow.md](./workflow.md) | Development workflow, steps for adding a package/window, packageManager2 proxy settings, and troubleshooting checklist |
+| [packaging.md](./packaging.md) | Bundling and vendoring npm packages with npmpacker: browser AMD vs Node CJS output, CLI/config options, integration into `vendor/`, and caveats |
 
 Every package has its own `pxseed.config.json`; the `description` field contains a concise English summary of that package's functionality.
 When looking for an existing implementation, enumerate all `pxseed.config.json` files and search their `description` fields for relevant keywords before writing new code, then inspect the matching package's source.

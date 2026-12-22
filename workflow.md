@@ -95,6 +95,10 @@ await SavePersistentConfig(__name__, cfg)
 
 On the server it is stored in `www/partic2/nodehelper/data` (kvdb); in the browser it is stored in IndexedDB. To read/write this kvdb from a one-shot Node script, first `import { setupImpl } from 'partic2/nodehelper/kvdb'` and call `setupImpl()`.
 
+## Vendoring npm Libraries
+
+Use `source/partic2/experimentaltool2026/npmpacker/packer/main.js` to bundle a third-party npm library, copy the emitted files into the package's root `vendor/` directory, and include `vendor/**/*` in both the `copyFiles` loader and `clean.include`. See [packaging.md](./packaging.md) for the full CLI/config reference, browser vs Node output details, and known caveats.
+
 ## packageManager2 Git Proxy
 
 `partic2/packageManager2/registry.ts` manages the proxy used for git package fetching:
