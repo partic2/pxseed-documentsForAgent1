@@ -70,9 +70,9 @@ The `description` field in each package's `pxseed.config.json` is the authoritat
 | `partic2/pxseedMedia1` | `partic2/pxseedMedia1` | Shared media assets bundling Feather SVG icons and a helper to resolve icon URLs through the resource manager. |
 | `partic2/pythonBridge` | `partic2/pythonBridge` | Python execution bridge with a Python-side pxprpc implementation and TypeScript helpers for running Python code, modules, and variables over RPC. |
 | `partic2/RemoteAdmTools1` | `partic2/RemoteAdmTools1` | Remote administration tools: RPC tunnel connection helpers, WebSocket pipe RPC serving, and a notebook workspace UI. |
-| `partic2/sshclient` | `partic2/sshclient` | SSH client with server-side session/terminal channels, an SFTP-backed SimpleFileSystem, and an xterm browser terminal UI. |
+| `partic2/sshclient` | `partic2/sshclient` | SSH client with server-side session/terminal channels, an SFTP-backed SimpleFileSystem, an xterm browser terminal UI, and a TsJsCodeMirrorNotebook-based interactive workspace. |
 | `partic2/tjshelper` | `partic2/tjshelper` | txiki.js helper layer: tjs runtime builders, HTTP/WebSocket server/client library, TLS stream adapters, pxprpc over tjs streams, runtime bridge bindings. |
-| `partic2/TsJsCodeMirrorNotebook` | `partic2/TsJsCodeMirrorNotebook` | CodeMirror-based TypeScript/JavaScript notebook with LSP-backed editing, inline type declarations, workspace browser, code file viewer, and simple REPL. |
+| `partic2/TsJsCodeMirrorNotebook` | `partic2/TsJsCodeMirrorNotebook` | CodeMirror-based TypeScript/JavaScript notebook with LSP-backed editing, inline type declarations, configurable workspace browser (`openNotebookWorkspace`), code file viewer, and simple REPL. |
 | `partic2/vscodeTool1` | `partic2/vscodeTool1` | VS Code integration helpers for editing and running TypeScript modules against a pxseed worker, including webview/API bridges and worker-side transpilation. |
 | `partic2/webComponentExt2026` | `partic2/webComponentExt2026` | Extended web UI components featuring a DataGrid with sorting, filtering, inline editing, selection, resizing, pending modifications, file/image cells, and pluggable sources. |
 | `partic2/webMediaUtils1` | `partic2/webMediaUtils1` | Web media utilities for image capture, camera QR scanning/decoding, and DOM-to-PNG/image conversion using jsQR and modern-screenshot. |

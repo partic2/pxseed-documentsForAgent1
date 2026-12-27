@@ -19,6 +19,8 @@ node www/noderun.js pxseedServer2023/entry
 # 4. Open the launcher URL printed by the server in a browser (includes __pxprpcKey)
 ```
 
+During testing, when the server is managed by the daemon, run `pxseed-cli "exitServer()"` and wait 4 seconds for the daemon to respawn the service; this applies backend code updates without manually restarting the server.
+
 One-shot scripts (without starting the server):
 
 ```sh
@@ -35,6 +37,15 @@ node www/noderun.js <package>/<path>   # module ID = path relative to source/, w
 | `node script/buildAndRun.js` | Build and start the server |
 | `node script/cleanPackages.js` | Clean build output according to each package's `clean` config |
 | `pxseed-cli "<code>"` | Run code in a global environment (`npm i -g @partic2/pxseed-cli`) |
+
+## Offline Package Export / Import
+
+Package manager Web UI Export/Import uses a single binary archive (`.pxpack`) for fully offline batch installation.
+
+- Export lets the user select packages; the archive contains the selected package sources, recursive pxseed package dependencies (from `extra["partic2/packageManager/registry"].dependencies`, excluding `npm:` entries), `partic2/prebuiltTypescript5d8` (required to build in the txiki.js runtime), `source/tsconfig.base.json`, repository config, and metadata.
+- Format: 8-byte magic `PXSEEDPK`, little-endian uint32 header length, UTF-8 JSON metadata (`format`, `version`, `createdAt`, `repos`, `packages`, `files`), then raw concatenated file bytes in metadata order (no compression; CPU-friendly).
+- Import validates and extracts paths relative to the pxseed root, restores repository config, then builds packages in dependency order via `installLocalPackage(sourceDir, { offline: true })`; no network or git operations are attempted.
+- Backend entry points: `exportPackagesArchive(packageNames?)` and `importPackagesArchive(archive)` in `source/partic2/packageManager/registry.ts`; `exportPackagesArchiveToFile(packageNames, filePath)` and `importPackagesArchiveFromFile(filePath)` access files through `JsEnviron.defaultFileSystem` and require absolute server paths (for example `/D:/path/archive.pxpack`); relative paths are not supported.
 
 ## Creating a New Package
 
@@ -65,6 +76,34 @@ node www/noderun.js <package>/<path>   # module ID = path relative to source/, w
 
 4. Window UIs are based on `partic2/pComponentUi` (preact): `openNewWindow(<component/>, { title, icon, layoutHint })`.
    Windows with the same `layoutHint` persist/restore their position and size (implementation in `source/partic2/pComponentUi/workspace.tsx`).
+
+## Opening a Configured CodeMirror Notebook Workspace
+
+Packages that need an interactive TypeScript notebook should reuse `TsJsCodeMirrorNotebook` instead of the legacy `JsNotebook` workspace. `openNotebookWorkspace` accepts options to customize the workspace directory, window title, directory startup notebook and sample notebook (see `source/partic2/sshclient/index.tsx`):
+
+```ts
+import { openNotebookWorkspace } from 'partic2/TsJsCodeMirrorNotebook/notebookWorkspace'
+import { path } from 'partic2/jsutils1/webutils'
+
+await openNotebookWorkspace({
+    workspaceSubDir: 'sshclient', // subfolder inside the shared workspace, separates modules/purposes
+    startupCode: [`await (await import('partic2/sshclient/server')).initNotebookEnviron(_ENV)`],
+    sampleCode: [`let s1 = new SshConfig()\n...`]
+})
+```
+
+- `workspaceDir` defaults to the shared workspace `<wwwroot>/partic2/TsJsCodeMirrorNotebook/data/workspace`; `workspaceSubDir` places `startupCode` (`__nbstartup__.ijsnb`) and the sample notebook in a subfolder so multiple packages/modules share one workspace window and are separated by folders. Opening the workspace again activates the existing shared window and navigates to the requested subfolder.
+- Directory-level startup: `startupCode` creates `__nbstartup__.ijsnb` in the workspace directory when it does not exist yet (existing files are never overwritten). Each notebook initializes the TS notebook environment through its own `startupScript`, which defaults to `NotebookInitStartupScript`:
+  ```js
+  // ----partic2/TsJsCodeMirrorNotebook START----
+  await (await import('partic2/TsJsCodeMirrorNotebook/notebookenv')).initNotebookCodeEnv(_ENV)
+  // ----partic2/TsJsCodeMirrorNotebook END ----
+  ```
+  The marker comments (`NotebookInitStartupMarkerStart` / `NotebookInitStartupMarkerEnd`) make the injected block easy to locate, remove or detect.
+  `initNotebookCodeEnv` is no longer called from the notebook UI; it runs inside the code context via the injected `startupScript` and then invokes `DirectoryStartupScript` / `loadNotebookStartup(_ENV, './__nbstartup__.ijsnb')` internally. `loadNotebookStartup(_ENV, startupPath?)` resolves relative paths against the current notebook's directory, runs all cells of the startup notebook in order (TS syntax is supported), skips execution when the opened notebook is the startup file itself, runs a file only once per code context (path + mtime), and silently ignores a missing startup file. (`SimpleRepl` injects the same init call into the `startupScript` it passes to `workerinit.initNotebookCodeEnv`.)
+- `defaultStartupScript` (and optional `defaultRpc`) is written into newly created `.ijsnb` files and into the auto-generated sample notebook (`sampleFileName`, default `sample.ijsnb`), which is created only when the workspace contains no notebook other than `__nbstartup__.ijsnb` yet and opened automatically unless `openSampleNotebook: false`.
+- Notebooks opened from the workspace use `CodeMirrorNotebook` (a subclass of `JsNotebook/notebook.NotebookViewer`), so server-side code can still call `_ENV.jsnotebook.callFunctionInNotebookWebui(...)` to open browser windows.
+- To make symbols injected into `_ENV` visible to the notebook's TypeScript language service, register declarations with `addNotebookEnvTypeDecl` from `partic2/TsJsCodeMirrorNotebook/notebookenv` (see `source/partic2/sshclient/server.ts`).
 
 ## Server Function + Browser Call (Shortest Path)
 

@@ -58,6 +58,9 @@ Key points:
 ## Server Code Organization Conventions (this project)
 
 - Put server RPC logic in a dedicated module such as `server.ts` / `serverSide.ts` (see `source/partic2/TsJsCodeMirrorNotebook/serverSide.ts`).
+- New notebook-based WebUIs should use `partic2/TsJsCodeMirrorNotebook` (see `openNotebookWorkspace` in `workflow.md`) rather than creating legacy `JsNotebook` workspaces.
+- Put directory-level notebook environment setup into the directory's `__nbstartup__.ijsnb` (created via `startupCode`); each notebook's `startupScript` calls `initNotebookCodeEnv(_ENV)`, which initializes the TS notebook environment and then loads `./__nbstartup__.ijsnb`.
+- To give notebook cells TypeScript completion for objects injected into `_ENV` by a startup script, call `addNotebookEnvTypeDecl` from `partic2/TsJsCodeMirrorNotebook/notebookenv` (see `initNotebookEnviron` in `source/partic2/sshclient/server.ts`).
 - **Do not modify the shared bootstrap `source/partic2/JsNotebook/workerinit.ts`** — it is shared by all notebooks/runtime environments; register runtime capabilities through its exposed registration mechanisms in your own modules.
 - Keep heavy operations such as file I/O on the server; the browser only sends RPC requests.
 
@@ -98,7 +101,7 @@ await SavePersistentConfig(__name__, cfg)
 
 ## Common Pitfalls
 
-1. **Restart the server after code changes**: worker processes cache loaded modules; otherwise remote calls fail with "is not callable" or still run old logic.
+1. **Restart the server after code changes**: worker processes cache loaded modules; otherwise remote calls fail with "is not callable" or still run old logic. During testing, if the server is managed by the daemon, run `pxseed-cli "exitServer()"` and wait 4 seconds for the daemon to respawn the service to apply backend code updates.
 2. **The build does not type-check**: run `tsc -p tsconfig.json --noEmit`, or type errors only surface at runtime.
 3. **AMD module IDs must be complete**: `partic2/xxx/yyy`; do not use relative paths across packages (even intra-package relative imports should use module IDs).
 4. **Do not import node-only modules at browser top level**; use dynamic import plus environment checks.
