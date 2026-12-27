@@ -47,6 +47,7 @@ The `description` field in each package's `pxseed.config.json` is the authoritat
 | `pxseedServer2023` | `pxseedServer2023` | Development server: HTTP/WebSocket and worker host runtime, pxprpc setup, HTTP forwarding, startup config, launcher URL helpers, admin WebUI. |
 | `partic2/CodeRunner` | `partic2/CodeRunner` | Code execution framework: runnable code contexts, notebook cells, object inspection/completion, SimpleFileSystem, console capture, build-time JS hooks. |
 | `partic2/codemirror2026` | `partic2/codemirror2026` | Prebuilt CodeMirror 6 wrapper with a reusable Preact editor component and a language-server demo WebUI. |
+| `partic2/CommonFileFormatToolkit1` | `partic2/CommonFileFormatToolkit1` | Common format toolkit wrapping vendored ZIP/XLSX/DOCX/PDF libraries, plus built-in PDF and ZIP file viewers under `viewers/`. |
 | `partic2/ctftoolbox2025` | `partic2/ctftoolbox2025` | CTF toolbox with WebUI and Python bridge helpers for crypto/RSA, pwntools, IDA, PHP webshell tricks, Android ADB, packet analysis, and OCR. |
 | `partic2/DocumentFile2026` | `partic2/DocumentFile2026` | Scaffold package for document/file features; currently only a minimal WebUI entry stub. |
 | `partic2/documentsForAgent1` | `partic2/documentsForAgent1` | Agent/developer documentation package (this quick-reference guide) with a minimal WebUI entry. |
@@ -58,7 +59,7 @@ The `description` field in each package's `pxseed.config.json` is the authoritat
 | `partic2/nodehelper` | `partic2/nodehelper` | Node.js support: filesystem-backed kvdb, node stream/TLS adapters, HTTP client, node worker ports, txiki.js environment adaptation. |
 | `partic2/tjsonpxp` | `partic2/nodepolyfill2025` | Node.js compatibility polyfills (buffer, process, stream, http, util, url, path, zlib, etc.) plus an HTTP parser and bundle loader. |
 | `partic2/packageManager` | `partic2/packageManager` | Legacy package management backend: registry, install/upgrade/uninstall, git fetching, build orchestration, hot module reload, file watching, WebUI launching. |
-| `partic2/packageManager2` | `partic2/packageManager2` | Modern package manager UI/backend: package cards, install/upgrade and git proxy settings, operation logs, window management, file explorer/viewers. |
+| `partic2/packageManager2` | `partic2/packageManager2` | Modern package manager UI/backend: package cards, install/upgrade and git proxy settings, operation logs, window management, file explorer/viewers, and runtime-detected optional viewers from `CommonFileFormatToolkit1`. |
 | `partic2/pComponentUi` | `partic2/pComponentUi` | Preact UI component library: windows/workspaces, floating layers, DOM helpers, forms, text editors, dialogs, drag controllers, cookie utilities. |
 | `partic2/pixeldungeon2026` | `partic2/pixeldungeon2026` | Web pixel dungeon roguelike with hero classes/subclasses, enemies, bosses, items, alchemy, quests, level generation, rendering, saves, and UI screens. |
 | `partic2/prebuiltTypescript5d8` | `partic2/prebuiltTypescript5d8` | Prebuilt TypeScript 5.x compiler bundle (typescript.js plus shims and lib `.d.ts` files) for compiling inside pxseed runtimes. |

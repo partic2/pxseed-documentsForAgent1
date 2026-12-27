@@ -138,6 +138,14 @@ On the server it is stored in `www/partic2/nodehelper/data` (kvdb); in the brows
 
 Use `source/partic2/experimentaltool2026/npmpacker/packer/main.js` to bundle a third-party npm library, copy the emitted files into the package's root `vendor/` directory, and include `vendor/**/*` in both the `copyFiles` loader and `clean.include`. See [packaging.md](./packaging.md) for the full CLI/config reference, browser vs Node output details, and known caveats.
 
+## File Viewer Integration (CommonFileFormatToolkit1)
+
+`partic2/CommonFileFormatToolkit1/viewers/index` exports `createToolkitFileHandlers()`, which currently returns viewer handlers for PDF and ZIP archives. Each handler lazily imports its UI module (`viewers/pdfviewer`, `viewers/zipviewer`) when opened, so registration stays lightweight. The PDF viewer rasterizes pages to PNG images using vendored pdf.js (`vendor/pdfjs/`: `pdf.js`, `pdf.worker.min.js`, `cmaps/`, `standard_fonts/`), with page navigation, fit/zoom, rotation and current-page PNG download. The ZIP viewer supports extracting the whole archive to an editable destination path (default: sibling folder named after the archive) through `extractZipToFileSystem` in `zip/index.ts`, skipping unsafe traversal entries and writing via the handler's `SimpleFileSystem`.
+
+`partic2/packageManager2/viewers/index` detects the toolkit dynamically with a guarded `import('partic2/CommonFileFormatToolkit1/viewers/index')` and registers the returned handlers into `fileHandlerRegistry` via thin adapters. `CommonFileFormatToolkit1` is intentionally **not** listed in packageManager2's `pxseed.config.json` dependencies; when the toolkit is absent, packageManager2 falls back to its built-in viewers. `FileExplorer.openFile` awaits `ensureOptionalFileHandlersLoaded()` before selecting a handler.
+
+To add another toolkit-backed viewer, implement a `ToolkitFileHandler` subclass in `CommonFileFormatToolkit1/viewers/index.ts` whose `open` dynamically imports the viewer module, then append it to `createToolkitFileHandlers()`.
+
 ## packageManager2 Git Proxy
 
 `partic2/packageManager2/registry.ts` manages the proxy used for git package fetching:
