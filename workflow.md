@@ -42,9 +42,10 @@ node www/noderun.js <package>/<path>   # module ID = path relative to source/, w
 
 Package manager Web UI Export/Import uses a single binary archive (`.pxpack`) for fully offline batch installation.
 
-- Export lets the user select packages; the archive contains the selected package sources, recursive pxseed package dependencies (from `extra["partic2/packageManager/registry"].dependencies`, excluding `npm:` entries), `partic2/prebuiltTypescript5d8` (required to build in the txiki.js runtime), `source/tsconfig.base.json`, repository config, and metadata.
-- Format: 8-byte magic `PXSEEDPK`, little-endian uint32 header length, UTF-8 JSON metadata (`format`, `version`, `createdAt`, `repos`, `packages`, `files`), then raw concatenated file bytes in metadata order (no compression; CPU-friendly).
-- Import validates and extracts paths relative to the pxseed root, restores repository config, then builds packages in dependency order via `installLocalPackage(sourceDir, { offline: true })`; no network or git operations are attempted.
+- Export lets the user select packages; the archive contains the selected package sources, recursive pxseed package dependencies (from `extra["partic2/packageManager/registry"].dependencies`, excluding `npm:` entries), `partic2/prebuiltTypescript5d8` (required to build in the txiki.js runtime), `source/tsconfig.base.json`, and metadata. The repository registry is not included in the archive.
+- Format: 8-byte magic `PXSEEDPK`, little-endian uint32 header length, UTF-8 JSON metadata (`format`, `version`, `createdAt`, `packages`, `files`), then raw concatenated file bytes in metadata order (no compression; CPU-friendly).
+- Import validates and extracts paths relative to the pxseed root, then builds packages in dependency order via `installLocalPackage(sourceDir, { offline: true })`. `offline` only skips dependency resolution/download (dependencies are expected to be in the archive); the source is still copied to the canonical `source/<pkgname>` directory and built from there. No network or git operations are attempted.
+- Repository configuration is stored per scope in `partic2/packageManager/pkgdb` (`scopeRepo:<scope>` keys, enumerated via `PackageDatabases.iterateScopes()`), so export/import do not touch it.
 - Backend entry points: `exportPackagesArchive(packageNames?)` and `importPackagesArchive(archive)` in `source/partic2/packageManager/registry.ts`; `exportPackagesArchiveToFile(packageNames, filePath)` and `importPackagesArchiveFromFile(filePath)` access files through `JsEnviron.defaultFileSystem` and require absolute server paths (for example `/D:/path/archive.pxpack`); relative paths are not supported.
 
 ## Creating a New Package

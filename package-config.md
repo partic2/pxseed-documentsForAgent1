@@ -99,13 +99,23 @@ The key of `extra` is the handling module name; currently `partic2/packageManage
 | Field | Description |
 | --- | --- |
 | `webui` | Browser UI entry. `entry` is a module ID (a relative path such as `./webui` is also accepted), `label` is the display name, `icon` is an optional icon |
-| `onInstalled` | `{module, func}` callback invoked after installation completes |
-| `onServerStartup` | `{module, func}` callback invoked on server startup |
-| `onWebuiStartup` | `{module, func}` callback invoked on Web UI startup (browser scope) |
+| `onInstalled` | `{module, func}` listener invoked after a package is installed or upgraded; called as `func(pkgName)` |
+| `onUninstalled` | `{module, func}` listener invoked when a package is uninstalled; called as `func(pkgName)` |
+| `onBuild` | `{module, func}` listener invoked after a package is built; called as `func(pkgName, {previousBuildTime, buildTime})` |
+| `onServerStartup` | `{module, func}` listener invoked on server startup; called as `func()` |
+| `onWebuiStartup` | `{module, func}` listener invoked on Web UI startup (browser scope); called as `func()` |
 | `dependencies` | Installation dependencies: `partic2/xxx` for pxseed packages, `npm:<pkg>` for npm dependencies (installed as flat AMD bundles at the `www/` root for browser use) |
 | `repositories` | Git repository URL templates per scope; `${subname}` is replaced with the second segment of the package name |
 
 > Package name to repository resolution is implemented by `getRepoInfoFromPkgName` in `source/partic2/packageManager/registry.ts`: `partic2/<subname>` maps to e.g. `https://gitee.com/partic/pxseed-<subname>.git`.
+
+### Lifecycle Listeners
+
+- `module` is a module ID; relative paths starting with `./` or `../` are resolved against the package name (`partic2/foo` + `./listener` becomes `partic2/foo/listener`).
+- Static listeners from every installed package's `pxseed.config.json` are collected into a cache stored in the `partic2/packageManager/pkgdb` kvdb (`listenerCache` key) instead of rescanning all packages on each event. Builds update the cache through the `onBuild` notification; uninstalling removes the package from the cache first.
+- Static listeners are invoked together with programmatically registered listeners in `listener` (`listener.onBuild`, `listener.onInstalled`, `listener.onUninstalled`) exported from `partic2/packageManager/registry`. Listener errors are logged via `log.warn` and do not block other listeners.
+- Because the uninstalled package is removed from the listener cache and its source/output are deleted before `onUninstalled` dispatch, a package's own `onUninstalled` declaration is not invoked; only declarations from other installed packages receive the event.
+- `onInstalled` is invoked after the install build attempt; `installLocalPackage` logs build errors instead of throwing, so a failed build does not suppress the event.
 
 ## Reference Examples
 
